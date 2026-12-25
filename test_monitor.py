@@ -90,6 +90,8 @@ class WindowsIntegration(unittest.TestCase):
 
             def observe(args, **kw):
                 kw['env']['WHY_PID'] = str(finished.pid)
+                kw['env']['WHY_TEST'] = '1'
+                kw['stderr'] = subprocess.PIPE
                 helpers.append(launch(args, **kw))
                 return helpers[-1]
 
@@ -101,7 +103,8 @@ class WindowsIntegration(unittest.TestCase):
                   patch.object(subprocess, 'Popen', side_effect=observe)):
                 updates.install('trial')
             try:
-                helpers[0].wait(timeout=25)
+                _, error = helpers[0].communicate(timeout=55)
+                self.assertEqual(helpers[0].returncode, 0, error.decode(errors='replace')[:900])
             finally:
                 if helpers[0].poll() is None:
                     helpers[0].kill()

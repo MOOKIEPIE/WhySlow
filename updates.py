@@ -83,20 +83,22 @@ $target = $env:WHY_TARGET
 $stage = $env:WHY_STAGE
 $backup = $target + '.previous'
 try {
-  Wait-Process -Id ([int]$env:WHY_PID) -Timeout 45 -ErrorAction SilentlyContinue
+  $owner = Get-Process -Id ([int]$env:WHY_PID) -ErrorAction SilentlyContinue
+  if ($owner -and !$owner.WaitForExit(45000)) { throw 'WhySlow is still running' }
   if ((Get-FileHash -LiteralPath $stage -Algorithm SHA256).Hash -ne $env:WHY_HASH) { throw 'Invalid file' }
   for ($i=0; $i -lt 60; $i++) {
     try { [IO.File]::Replace($stage,$target,$backup); break }
-    catch { if ($i -eq 59) { throw }; Start-Sleep -Milliseconds 500 }
+    catch { if ($i -eq 59 -or $env:WHY_TEST) { throw }; Start-Sleep -Milliseconds 500 }
   }
   try {
-    $app = Start-Process -FilePath $target -PassThru
+    $app = [System.Diagnostics.Process]::Start($target)
     if ($app.WaitForExit(5000) -and $app.ExitCode -ne 0) { throw 'Startup failed' }
   } catch {
     [IO.File]::Replace($backup,$target,$null)
     throw
   }
 } catch {
+  if ($env:WHY_TEST) { [Console]::Error.WriteLine($_.Exception.ToString()); exit 1 }
   Add-Type -AssemblyName PresentationFramework
   [System.Windows.MessageBox]::Show('Update failed. Reopen WhySlow from a writable folder. The backup, if created, ends in .previous.','WhySlow')
 } finally {
