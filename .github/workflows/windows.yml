@@ -1,0 +1,19 @@
+name: Build Windows
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m unittest
+      - run: pyinstaller --windowed --onefile --name WhySlow --add-data "index.html;." whyslow.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WhySlow-Windows
+          path: dist/WhySlow.exe
