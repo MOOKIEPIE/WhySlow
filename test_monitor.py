@@ -111,3 +111,17 @@ class WindowsIntegration(unittest.TestCase):
                     helpers[0].wait()
             self.assertTrue(target.read_bytes() == new)
             self.assertEqual(Path(str(target)+'.previous').read_bytes(), b'old build')
+
+
+class Diagnostics(unittest.TestCase):
+    def test_connection_errors(self):
+        import updates
+        for reason in ('HTTP 403', 'HTTP 404', 'dial tcp', 'rate limit', 'x509', 'unknown'):
+            self.assertNotIn('gh auth login', updates.explain(reason))
+        self.assertIn('gh auth login', updates.explain('HTTP 401'))
+
+    def test_tools(self):
+        result = Monitor().tools_info()
+        self.assertIn('battery', result)
+        for drive in result['drives']:
+            self.assertTrue(0 <= drive['percent'] <= 100)

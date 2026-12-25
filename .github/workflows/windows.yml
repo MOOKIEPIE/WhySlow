@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   package:
     runs-on: windows-latest
@@ -16,6 +17,22 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt pyinstaller playwright
       - run: python -m unittest
+      - name: Verify private updater access on Windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          @'
+          import updates
+          run = updates.latest()
+          artifacts = updates.request(f"runs/{run['id']}/artifacts")['artifacts']
+          asset = next((a for a in artifacts if not a['expired'] and a['name']=='WhySlow-Windows'), None)
+          if asset:
+              data = updates.request(f"artifacts/{asset['id']}/zip", True)
+              updates.verified_exe(data, asset['digest'])
+              print('Verified private build download')
+          else:
+              print('No previous artifact available')
+          '@ | python -
       - name: Check interface in Edge
         run: python check_ui.py
       - name: Embed build identity

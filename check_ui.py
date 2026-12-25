@@ -17,6 +17,7 @@ with sync_playwright() as playwright:
     page.goto(Path('index.html').resolve().as_uri())
     page.evaluate("""sample => {
       window.pywebview={api:{sample:async()=>sample,
+        tools_info:async()=>({drives:[{name:'C',free:70,total:100,percent:30}],battery:{percent:75,plugged:true}}),
         check_updates:async()=>({available:true,number:5,current:4,revision:'test',sha:'abc',message:'Ready'}),
         install_update:async sha=>{window.installed=sha;return 'Done'},
         end_task:async pid=>{window.ended=pid;return 'Sent'}}}
@@ -28,6 +29,12 @@ with sync_playwright() as playwright:
     for i in range(4):
         page.locator('.grid button').nth(i).click()
         assert page.locator('#explain').inner_text()
+    page.click('#toolsBtn')
+    page.wait_for_selector('#drives progress')
+    assert '75%' in page.locator('#power').inner_text()
+    page.click('#reset')
+    page.click('#refresh')
+    page.click('#done')
     page.click('#advanced')
     assert page.locator('.core').count() == len(sample['cores'])
     page.click('#more')

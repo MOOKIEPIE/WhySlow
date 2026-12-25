@@ -97,6 +97,30 @@ class Monitor:
         except (psutil.Error, OSError, ValueError, TypeError):
             return 'Windows could not end this process.'
 
+    def tools_info(self):
+        drives = []
+        seen = set()
+        for part in psutil.disk_partitions():
+            if part.mountpoint in seen or any(x in part.opts for x in ('cdrom','remote')):
+                continue
+            try:
+                usage = psutil.disk_usage(part.mountpoint)
+            except OSError:
+                continue
+            seen.add(part.mountpoint)
+            drives.append(dict(name=part.mountpoint, percent=usage.percent,
+                               free=round(usage.free/2**30,1), total=round(usage.total/2**30,1)))
+        try:
+            power = psutil.sensors_battery()
+        except (AttributeError, OSError, NotImplementedError):
+            power = None
+        return dict(drives=drives, battery=None if not power else dict(
+            percent=round(power.percent), plugged=power.power_plugged, seconds=power.secsleft))
+
+    def open_builds(self):
+        import webbrowser
+        return webbrowser.open('https://github.com/MOOKIEPIE/WhySlow/actions/workflows/windows.yml')
+
     def check_updates(self):
         return updates.check()
 

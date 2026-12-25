@@ -99,11 +99,18 @@ button:disabled{opacity:.55;cursor:wait}
 @media(max-width:960px){main{padding:16px 2%}nav button,nav:before{width:115px}.grid button{padding:14px}.grid small{font-size:12px}.tools{gap:5px}#updates{padding:11px}#advanced{padding:9px}.hero{padding:22px}.plot{padding-left:16px}#list{padding:16px}td:first-child{max-width:150px}}
 @media(max-width:830px){#updates span{display:none}#stats{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#toolbox{width:min(600px,94vw);max-height:90vh}
+#toolbox article{background:#ffffffa8;padding:16px;border-radius:19px;margin:14px 0;line-height:1.7}
+#toolbox h3{margin:0 0 6px;letter-spacing:-.4px}
+#toolbox progress{display:block;width:100%;height:13px;accent-color:#006bff;margin:3px 0 9px}
+#toolbox button,#toolsBtn,#builds{font-size:13px;padding:10px 13px}
+#peakTime{overflow-wrap:anywhere}
+@media(max-width:850px){header{flex-wrap:wrap}#toolsBtn{padding:9px}header{gap:4px}.brand{font-size:19px}}
 </style>
 <main>
 <header><div class="brand"><div class="logo"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3"/></svg></div>WhySlow</div>
 <nav aria-label="Views"><button aria-selected="true">Overview</button><button>Task Manager</button></nav>
-<div class="tools"><button class="pill" id="advanced" role="switch" aria-checked="false">Advanced <i class="switch"></i></button>
+<div class="tools"><button class="pill" id="toolsBtn">Tools</button><button class="pill" id="advanced" role="switch" aria-checked="false">Advanced <i class="switch"></i></button>
 <button id="updates" aria-label="Updates" title="Check for updates"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Updates</span></button></div></header>
 <div id="notice" role="status"></div>
 <section id="overview"><div class="glass hero"><div><span class="live" id="status">CONNECTING</span><h1 id="headline">Checking your PC</h1><p id="advice">Collecting the first readings…</p></div>
@@ -118,7 +125,12 @@ button:disabled{opacity:.55;cursor:wait}
 </main>
 <div id="toast" role="status" hidden></div>
 <dialog id="confirm"><h2>End this task?</h2><p></p><div class="tools"><button autofocus>Cancel</button><button class="primary">End task</button></div></dialog>
-<dialog id="update"><small id="version"></small><h2>WhySlow updates</h2><p role="status"></p><div class="tools"><button id="close">Close</button><button id="check" class="primary">Check again</button><button id="install" class="primary" hidden>Update & restart</button></div></dialog>
+<dialog id="toolbox"><div class="line"><h2>Diagnostic tools</h2><button class="pill" id="done">Done</button></div>
+<article><div class="line"><h3>Session monitor</h3><button class="pill" id="reset">Reset peaks</button></div>
+<small id="since"></small><div id="peaks"></div><div id="peakTime"></div><div id="rates"></div></article>
+<article><div class="line"><h3>Drive space</h3><button class="pill" id="refresh">Refresh drives &amp; battery</button></div><div id="drives">Reading drives…</div></article>
+<article><h3>Battery</h3><div id="power">Reading power status…</div></article></dialog>
+<dialog id="update"><small id="version"></small><h2>WhySlow updates</h2><p role="status"></p><div class="tools"><button id="builds" class="pill">Open GitHub builds ↗</button><button id="close">Close</button><button id="check" class="primary">Check again</button><button id="install" class="primary" hidden>Update & restart</button></div></dialog>
 <script>
 const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')]
 const metrics=[
@@ -252,6 +264,7 @@ async function check(){
   updateState=await window.pywebview.api.check_updates()
   const s=updateState
   $('#version').textContent=s.current?'Installed build '+s.current+' · '+s.revision:'Running from source'
+  if(s.account)$('#version').textContent+=' · @'+s.account
   $('#updates').classList.toggle('ready',s.available)
   $('#updates span').textContent=s.available?'Update ready':'Updates'
   $('#update p').textContent=s.message
@@ -330,9 +343,53 @@ function draw(reset=false){
  frame=requestAnimationFrame(paint)
 }
 window.onresize=()=>draw(true)
+let session
+function resetSession(){
+ session={count:0,total:0,cpu:0,ram:0,io:null,net:null,peak:'',since:new Date().toLocaleTimeString()}
+ showSession()
+}
+function track(d){
+ if(d.cpu==null)return
+ session.count++;session.total+=d.cpu
+ if(!session.peak||session.cpu<d.cpu){
+  const top=d.rows.reduce((a,b)=>(b.cpu??0)>(a?.cpu??0)?b:a,null)
+  session.peak=new Date().toLocaleTimeString()+(top?' · Top CPU process: '+top.name+' ('+top.cpu+'%)':'')
+ }
+ for(const k of ['cpu','ram','io','net'])if(d[k]!=null)session[k]=Math.max(session[k]??0,d[k])
+ if($('#toolbox').open)showSession()
+}
+function showSession(){
+ $('#since').textContent='Since '+session.since+' · '+session.count+' samples'
+ $('#peaks').textContent=session.count?'Average CPU '+Math.round(session.total/session.count)+'% · Peak CPU '+session.cpu+'% · Peak memory '+session.ram+'%':'Waiting for the next reading…'
+ $('#peakTime').textContent=session.peak?'CPU peak at '+session.peak:''
+ $('#rates').textContent=session.count?'Peak disk '+(session.io??'—')+' MB/s · Peak network '+(session.net??'—')+' MB/s':''
+}
+async function refreshTools(){
+ $('#refresh').disabled=true
+ try{
+  const {drives,battery:b}=await window.pywebview.api.tools_info()
+  $('#drives').replaceChildren()
+  for(const d of drives){
+   const item=document.createElement('div'),bar=document.createElement('progress')
+   item.textContent=d.name+' · '+d.free+' GiB free of '+d.total+' GiB · '+d.percent+'% used'
+   bar.max=100;bar.value=d.percent;item.append(bar);$('#drives').append(item)
+  }
+  if(!drives.length)$('#drives').textContent='No readable local drives.'
+  $('#power').textContent=b?b.percent+'% · '+(b.plugged?'Plugged in':b.plugged===false?'On battery':'Power source unknown')+(!b.plugged&&b.seconds>0?' · About '+Math.round(b.seconds/60)+' min left':''):'No battery detected.'
+  reveal($('#drives'))
+ }catch{$('#drives').textContent='Could not read drive information.';$('#power').textContent='Unavailable'}
+ finally{$('#refresh').disabled=false}
+}
+$('#toolsBtn').onclick=()=>{$('#toolbox').showModal();showSession();refreshTools()}
+$('#done').onclick=()=>$('#toolbox').close()
+$('#refresh').onclick=refreshTools
+$('#reset').onclick=resetSession
+$('#builds').onclick=async()=>{if(!await window.pywebview.api.open_builds())$('#update p').textContent='Open github.com/MOOKIEPIE/WhySlow/actions in your browser.'}
+resetSession()
 async function tick(){
  try{
   data=await window.pywebview.api.sample()
+  track(data)
   historyData.push({...data,rows:null,time:Date.now()});if(historyData.length>31)historyData.shift()
   $('#span').textContent=Math.round((Date.now()-historyData[0].time)/1000)+'s ago'
   $('#notice').textContent=''

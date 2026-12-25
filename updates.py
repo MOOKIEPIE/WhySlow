@@ -20,22 +20,49 @@ API = 'repos/' + REPO + '/actions/'
 FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
+def find_cli():
+    folders = [Path(entry.strip('"')) for entry in os.get_exec_path() if entry]
+    for key, suffix in [('ProgramW6432','GitHub CLI'), ('ProgramFiles','GitHub CLI'),
+                        ('ProgramFiles(x86)','GitHub CLI'), ('LOCALAPPDATA','Programs/GitHub CLI'),
+                        ('LOCALAPPDATA','Microsoft/WinGet/Links'), ('USERPROFILE','scoop/shims')]:
+        if os.getenv(key):
+            folders.append(Path(os.environ[key])/suffix)
+    for folder in folders:
+        if folder.is_absolute() and (folder/'gh.exe').is_file():
+            return str(folder/'gh.exe')
+    raise RuntimeError('GitHub CLI was not found. Install GitHub CLI or restart WhySlow if you just installed it. Your sign-in was not checked.')
+
+
+def explain(error):
+    msg = error.lower()
+    if 'rate limit' in msg:
+        return 'GitHub’s request limit was reached. Try later.'
+    if '401' in msg or 'bad credentials' in msg or 'gh auth login' in msg or 'not logged' in msg:
+        return 'GitHub CLI has no valid session for github.com. Run gh auth login --hostname github.com in Terminal.'
+    if '403' in msg or '404' in msg:
+        return 'GitHub denied access or could not find this build. Check that your active account can read MOOKIEPIE/WhySlow and its Actions. Use gh auth switch if needed.'
+    if 'certificate' in msg or 'x509' in msg:
+        return 'GitHub certificate verification failed. Check your PC clock and connection.'
+    if any(s in msg for s in ('connection','timeout','dial tcp','no such host','network','proxy')):
+        return 'Cannot connect to GitHub. Check your internet connection or proxy and retry.'
+    return 'GitHub CLI could not finish the request. Run gh api repos/MOOKIEPIE/WhySlow/actions/workflows/windows.yml in Terminal for details.'
+
+
 def request(path, binary=False):
-    # Exclude implicit searches of the app's working directory on Windows.
-    paths = (Path(entry) for entry in os.get_exec_path() if entry)
-    gh = next((str(folder/'gh.exe') for folder in paths
-               if folder.is_absolute() and (folder/'gh.exe').is_file()), None)
-    if not gh:
-        raise RuntimeError('Install GitHub CLI, restart WhySlow and run gh auth login once in Terminal.')
+    gh = find_cli()
+    endpoint = 'user' if path == 'user' else API + path
     try:
-        raw = subprocess.run([gh, 'api', '--hostname', 'github.com', API + path],
-                             cwd=str(Path(gh).parent), capture_output=True, check=True,
-                             timeout=120 if binary else 20, creationflags=FLAGS).stdout
+        result = subprocess.run([gh, 'api', '--hostname', 'github.com', '/' + endpoint],
+                                cwd=str(Path(gh).parent), capture_output=True, stdin=subprocess.DEVNULL,
+                                env=dict(os.environ, GH_PROMPT_DISABLED='1', GH_NO_UPDATE_NOTIFIER='1'),
+                                timeout=120 if binary else 20, creationflags=FLAGS)
     except subprocess.TimeoutExpired:
         raise RuntimeError('GitHub timed out. Check your connection and try again.') from None
-    except subprocess.CalledProcessError:
-        raise RuntimeError('Cannot reach the private repo. Check your connection and run gh auth login with an account that can read WhySlow.') from None
-    return raw if binary else json.loads(raw)
+    except OSError:
+        raise RuntimeError('Windows could not start GitHub CLI. Check its installation.') from None
+    if result.returncode:
+        raise RuntimeError(explain(result.stderr.decode(errors='replace'))) from None
+    return result.stdout if binary else json.loads(result.stdout)
 
 
 def latest():
@@ -53,6 +80,10 @@ def check():
     if not NUMBER or not getattr(sys, 'frozen', False):
         return dict(state, message='Source mode. Use the Windows executable to install updates.')
     try:
+        try:
+            state['account'] = request('user').get('login')
+        except (RuntimeError, ValueError):
+            pass
         run = latest()
         if run['run_number'] <= NUMBER:
             return dict(state, message='You have the latest successful build.')

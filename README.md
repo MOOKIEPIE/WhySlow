@@ -23,3 +23,9 @@ WhySlow checks GitHub on launch. Click **Updates** to check manually. **Update &
 ## Development
 
 Use Python 3.12 x64 and run Start.cmd. It creates a virtual environment and installs requirements. Source mode does not replace itself. Run `python -m unittest` for backend tests. Install Playwright and run `python check_ui.py` with Edge installed for the UI smoke test. GitHub Actions packages the app with PyInstaller.
+
+## Tools and update troubleshooting
+
+Tools shows session peaks and averages, drive capacity and battery status. Reset peaks starts a fresh measurement period. Refresh drives & battery reads the current values. The session stays in memory only.
+
+Updates shows the active GitHub CLI login when available. If it shows the wrong username, use `gh auth switch --hostname github.com`. If access is denied, check that this account can read the private repository and Actions. Open GitHub builds provides a manual browser download. The Windows workflow tests authenticated API access and verifies the previous package when available.
