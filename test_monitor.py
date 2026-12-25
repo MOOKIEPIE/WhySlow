@@ -1,3 +1,4 @@
+import os
 import time
 import unittest
 from whyslow import Monitor
@@ -55,3 +56,55 @@ class Updates(unittest.TestCase):
             self.assertEqual(updates.check()['number'], 5)
             run['run_number'] = 4
             self.assertFalse(updates.check()['available'])
+
+
+class WindowsIntegration(unittest.TestCase):
+    @unittest.skipUnless(os.name == 'nt', 'Windows integration')
+    def test_update_in_temporary_directory(self):
+        """Exercise the replacement helper using only disposable files."""
+        import hashlib
+        import io
+        import os
+        from pathlib import Path
+        import subprocess
+        import tempfile
+        from unittest.mock import patch
+        import updates
+        import zipfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)/"WhySlow trial.exe"
+            target.write_bytes(b'old build')
+            new = (Path(os.environ['SystemRoot'])/'System32/whoami.exe').read_bytes()
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, 'w') as package:
+                package.writestr('WhySlow.exe', new)
+            raw = buf.getvalue()
+            artifact = dict(id=1, name='WhySlow-Windows', expired=False,
+                            digest='sha256:' + hashlib.sha256(raw).hexdigest())
+            run = dict(id=1, head_sha='trial', run_number=2)
+            finished = subprocess.Popen([updates.sys.executable, '-c', 'pass'])
+            finished.wait(timeout=15)
+            launch = subprocess.Popen
+            helpers = []
+
+            def observe(args, **kw):
+                kw['env']['WHY_PID'] = str(finished.pid)
+                helpers.append(launch(args, **kw))
+                return helpers[-1]
+
+            with (patch.object(updates.sys, 'executable', str(target)),
+                  patch.object(updates.sys, 'frozen', True, create=True),
+                  patch.object(updates, 'NUMBER', 1),
+                  patch.object(updates, 'latest', return_value=run),
+                  patch.object(updates, 'request', side_effect=[dict(artifacts=[artifact]), raw]),
+                  patch.object(subprocess, 'Popen', side_effect=observe)):
+                updates.install('trial')
+            try:
+                helpers[0].wait(timeout=25)
+            finally:
+                if helpers[0].poll() is None:
+                    helpers[0].kill()
+                    helpers[0].wait()
+            self.assertTrue(target.read_bytes() == new)
+            self.assertEqual(Path(str(target)+'.previous').read_bytes(), b'old build')

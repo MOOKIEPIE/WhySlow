@@ -5,7 +5,6 @@ import io
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,7 +21,10 @@ FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
 def request(path, binary=False):
-    gh = shutil.which('gh.exe')
+    # Exclude implicit searches of the app's working directory on Windows.
+    paths = (Path(entry) for entry in os.get_exec_path() if entry)
+    gh = next((str(folder/'gh.exe') for folder in paths
+               if folder.is_absolute() and (folder/'gh.exe').is_file()), None)
     if not gh:
         raise RuntimeError('Install GitHub CLI, restart WhySlow and run gh auth login once in Terminal.')
     try:
