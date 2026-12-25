@@ -105,8 +105,9 @@ try {
   Add-Type -AssemblyName PresentationFramework
   [System.Windows.MessageBox]::Show('Update failed. Reopen WhySlow from a writable folder. The backup, if created, ends in .previous.','WhySlow')
 } finally {
-  Remove-Item -LiteralPath $stage -Force -ErrorAction SilentlyContinue
+  if ([IO.File]::Exists($stage)) { [IO.File]::Delete($stage) }
 }
+exit 0
 """
 
 
