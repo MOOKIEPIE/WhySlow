@@ -85,7 +85,10 @@ $backup = $target + '.previous'
 try {
   $owner = Get-Process -Id ([int]$env:WHY_PID) -ErrorAction SilentlyContinue
   if ($owner -and !$owner.WaitForExit(45000)) { throw 'WhySlow is still running' }
-  if ((Get-FileHash -LiteralPath $stage -Algorithm SHA256).Hash -ne $env:WHY_HASH) { throw 'Invalid file' }
+  $hasher = [Security.Cryptography.SHA256]::Create()
+  try { $digest = [BitConverter]::ToString($hasher.ComputeHash([IO.File]::ReadAllBytes($stage))).Replace('-','') }
+  finally { $hasher.Dispose() }
+  if ($digest -ne $env:WHY_HASH) { throw 'Invalid file' }
   for ($i=0; $i -lt 60; $i++) {
     try { [IO.File]::Replace($stage,$target,$backup); break }
     catch { if ($i -eq 59 -or $env:WHY_TEST) { throw }; Start-Sleep -Milliseconds 500 }
