@@ -1,19 +1,30 @@
 name: Build Windows
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   package:
     runs-on: windows-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m pip install -r requirements.txt pyinstaller playwright
       - run: python -m unittest
+      - name: Check interface in Edge
+        run: python check_ui.py
+      - name: Embed build identity
+        run: |
+          "NUMBER = $env:GITHUB_RUN_NUMBER" | Set-Content -Encoding utf8 build_info.py
+          "REVISION = '$env:GITHUB_SHA'" | Add-Content -Encoding utf8 build_info.py
       - run: pyinstaller --windowed --onefile --name WhySlow --add-data "index.html;." whyslow.py
       - uses: actions/upload-artifact@v4
         with:
           name: WhySlow-Windows
           path: dist/WhySlow.exe
+          if-no-files-found: error

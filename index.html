@@ -41,18 +41,84 @@ input{width:190px;font-weight:400}#sort{background:#e4f1ff;color:#004dbd}
 #notice{margin-top:10px;color:#003c91}
 @media(max-width:900px){main{padding:18px 2%}.grid{gap:8px}.grid button{padding:13px}.hero{padding:20px}nav button,nav:before{width:100px}strong{font-size:26px}}
 @media(prefers-reduced-motion:reduce){*,:before{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+body{background:radial-gradient(ellipse 80% 65% at 98% 2%,#85c2ff,transparent 85%),radial-gradient(ellipse at 12% 98%,#94c7ff,transparent 60%),#eff6ff;background-attachment:fixed;font-family:"Segoe UI Variable", "Segoe UI",sans-serif}
+body:before,body:after{content:"";pointer-events:none;position:fixed;z-index:-1;inset:14% -40% auto 26%;height:50vh;border-radius:50%;transform:rotate(-19deg);background:linear-gradient(175deg,#ffffff91,#208bff66 22%,#004ade30 46%,transparent 68%);box-shadow:inset 0 3px 6px #fff9,inset 0 16px 35px #fff7;animation:tide 22s ease-in-out infinite alternate}
+body:after{inset:65% 14% auto -45%;transform:rotate(20deg);animation-delay:-12s}
+@keyframes tide{to{translate:3% 5%;scale:1.06}}
+main{padding:21px 3.5%}
+.glass,nav,dialog,.pill{border:1px solid #ffffffce;background:radial-gradient(320px circle at var(--x,-50%) var(--y,-50%),#ffffff9c,transparent),linear-gradient(130deg,#fffffff7,#ffffff97 47%,#eff7ff9c 52%,#ffffffce);box-shadow:inset 0 2px 2px #fff,inset 0 -2px 3px #4873aa1f,0 10px 32px #16315d12,0 1px 3px #16315d10;backdrop-filter:blur(28px) saturate(145%)}
+nav{gap:0}nav button,nav:before{width:135px}nav button{padding:11px 8px}nav:before{background:linear-gradient(175deg,#399cff,#0055e9 80%);box-shadow:inset 0 2px 3px #fff9,0 4px 10px #0065ff40}
+nav button:hover{background:transparent}nav [aria-selected=true]{color:white}
+nav button{transition:color .36s,transform .4s}button{position:relative;overflow:hidden}
+button:after{content:"";position:absolute;inset:-30%;background:linear-gradient(110deg,transparent 40%,#ffffff61,transparent 60%);transform:translateX(-100%);pointer-events:none}
+button:hover:after{transition:transform .8s;transform:translateX(100%)}
+#advanced{padding:9px 12px;font-size:13px}
+.switch{display:block;border-radius:18px;width:34px;padding:3px;background:#99aec4;transition:background .35s}
+.switch:before{content:"";display:block;border-radius:50%;background:white;width:15px;height:15px;box-shadow:0 1px 3px #10203744;transition:transform .5s cubic-bezier(.2,1.6,.35,1)}
+[aria-checked=true] .switch{background:#0065ff}
+[aria-checked=true] .switch:before{transform:translateX(13px)}
+#updates{background:#0b172c;color:white;font-size:13px;border:1px solid #fff7;box-shadow:inset 0 2px 3px #ffffff45,0 4px 16px #0a315527}
+#updates.ready,.primary{color:white;background:linear-gradient(#2384ff,#0055e6)}
+#updates.ready svg{animation:pulse 1.7s infinite;border-radius:50%}
+.primary:hover,#updates:hover{background:#0359de}
+.hero{grid-template-columns:45% 55%;min-height:239px}
+h1{font-size:clamp(26px,3.15vw,43px)}
+.plot{padding:0 0 0 30px}
+#explain{font-size:13px;line-height:1.4;max-width:none;margin-top:7px}
+canvas{height:118px}
+.grid button{padding:17px 19px}
+.grid small{font-size:13px}.grid .active{background:linear-gradient(140deg,#087aff,#0040c8);color:white;box-shadow:inset 0 2px 3px #fff9,0 8px 20px #005fff33}
+.grid .active :is(small,svg){color:white}
+.grid strong{font-variant-numeric:tabular-nums}
+#list{margin-top:16px;padding:18px 24px}
+#list p{font-size:13px;max-width:none;margin:5px 0}
+#more{background:#ffffff94;font-size:13px}
+#details{margin:16px 0;padding:24px}
+#stats,#cores{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0 20px}
+#stats div,.core{padding:13px;border-radius:16px;background:#ffffff96}
+#stats b{display:block;font-size:18px;letter-spacing:-.5px;margin-top:4px}
+#cores{grid-template-columns:repeat(auto-fit,minmax(107px,1fr));margin-bottom:0}
+.core{font-size:12px;font-weight:600}
+.core i{display:block;height:5px;margin-top:7px;background:#006aff;border-radius:4px;transform-origin:left;transition:transform .8s}
+#filters{display:flex;align-items:center;gap:8px;margin:18px 0 12px}
+input,select,#pause{font:inherit;background:#ffffffc9;border:1px solid #c8dcf4;border-radius:15px;padding:10px 14px;color:#0c2141}
+input{flex:1;min-width:120px}
+td,th{padding:10px 8px}td:first-child{max-width:210px}
+.end{font-size:12px;color:#163a73;background:#fff9;border:1px solid #b5d3f8;padding:7px 12px;margin-left:auto}
+.end:hover{background:#101d33;color:white}
+dialog{border-radius:26px;padding:28px;width:min(430px,95vw);color:#09162d;background:linear-gradient(150deg,#fffffffa,#e7f3fff5)}
+dialog[open]{animation:rise .36s both}
+dialog::backdrop{background:#06183745;backdrop-filter:blur(8px)}
+dialog p{margin:12px 0 24px;overflow-wrap:anywhere}
+dialog .tools{justify-content:flex-end;flex-wrap:wrap}
+button:disabled{opacity:.55;cursor:wait}
+#toast{position:fixed;bottom:24px;left:50%;translate:-50%;background:#101b31;color:white;z-index:4;padding:14px 20px;border-radius:20px;animation:rise .35s both}
+#version{display:block;margin-bottom:10px}
+#notice:empty{display:none}
+@media(max-width:960px){main{padding:16px 2%}nav button,nav:before{width:115px}.grid button{padding:14px}.grid small{font-size:12px}.tools{gap:5px}#updates{padding:11px}#advanced{padding:9px}.hero{padding:22px}.plot{padding-left:16px}#list{padding:16px}td:first-child{max-width:150px}}
+@media(max-width:830px){#updates span{display:none}#stats{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 <main>
 <header><div class="brand"><div class="logo"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3"/></svg></div>WhySlow</div>
-<nav><button aria-selected="true">Overview</button><button>Processes</button></nav>
-<button id="task"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="16" height="16" rx="4"/><path d="M5 13V9m4 4V4m4 9V7"/></svg>Task Manager</button></header>
+<nav aria-label="Views"><button aria-selected="true">Overview</button><button>Task Manager</button></nav>
+<div class="tools"><button class="pill" id="advanced" role="switch" aria-checked="false">Advanced <i class="switch"></i></button>
+<button id="updates" aria-label="Updates" title="Check for updates"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Updates</span></button></div></header>
 <div id="notice" role="status"></div>
-<section id="overview"><div class="glass hero"><div><span class="live" id="status">CONNECTING</span><h1 id="headline">Checking your PC</h1><p id="advice">Gathering the first readings…</p></div>
-<div class="plot"><div class="line"><b id="label">CPU usage</b><b id="value"></b></div><canvas></canvas><div class="line"><small id="span">Recent samples</small><small>Now</small></div></div></div>
-<div class="grid"></div></section>
-<section class="glass" id="list"><div class="line"><h2 id="title">Top processes</h2><button id="more">View all →</button><div class="tools" style="display:none"><input placeholder="Search name or PID" aria-label="Filter processes"><button id="sort">CPU ↓</button></div></div>
-<table><thead><tr><th>Process</th><th>PID</th><th>CPU</th><th>Memory</th></tr></thead><tbody></tbody></table></section>
+<section id="overview"><div class="glass hero"><div><span class="live" id="status">CONNECTING</span><h1 id="headline">Checking your PC</h1><p id="advice">Collecting the first readings…</p></div>
+<div class="plot"><div class="line"><b id="label">CPU usage</b><b id="value"></b></div><canvas aria-label="Recent activity"></canvas><div class="line"><small id="span">Recent samples</small><small>Now</small></div><p id="explain"></p></div></div>
+<div class="grid"></div>
+<section class="glass" id="details" hidden><h2>System details</h2><div id="stats"></div><b>CPU usage by logical processor</b><div id="cores"></div></section>
+</section>
+<section class="glass" id="list"><div class="line"><h2 id="title">Top processes</h2><button id="more">Open Task Manager →</button></div>
+<p id="hint"></p>
+<div id="filters" hidden><input type="search" placeholder="Search by name or process ID" aria-label="Search processes"><select aria-label="Sort processes"><option value="cpu">Highest CPU</option><option value="ram">Most memory</option><option value="name">Name A–Z</option><option value="threads">Most threads</option></select><button id="pause">Pause live list</button></div>
+<table><thead><tr></tr></thead><tbody></tbody></table><p id="empty" hidden>No matches. Try a different name or process ID.</p></section>
 </main>
+<div id="toast" role="status" hidden></div>
+<dialog id="confirm"><h2>End this task?</h2><p></p><div class="tools"><button autofocus>Cancel</button><button class="primary">End task</button></div></dialog>
+<dialog id="update"><small id="version"></small><h2>WhySlow updates</h2><p role="status"></p><div class="tools"><button id="close">Close</button><button id="check" class="primary">Check again</button><button id="install" class="primary" hidden>Update & restart</button></div></dialog>
 <script>
 const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')]
 const metrics=[
@@ -68,53 +134,167 @@ const cards=metrics.map(([k,name,unit,path],i)=>{
  b.onclick=()=>{selected=i;render();draw(true)}
  $('.grid').append(b);return b
 })
+let advanced=false, frozen=null, chosen=null, toastTimer, updateState, checking=false
+const motion=!matchMedia('(prefers-reduced-motion:reduce)').matches
+function reveal(el){
+ if(motion)el.animate([{opacity:.2,transform:'translateY(7px) scale(.99)'},{opacity:1,transform:'none'}],{duration:390,easing:'cubic-bezier(.18,.87,.3,1)'})
+}
+function change(el,v){
+ if(el.textContent!==String(v)){el.textContent=v;reveal(el)}
+}
+if(motion)document.addEventListener('pointermove',e=>{
+ const box=e.target.closest('.glass,nav,.pill')
+ if(!box)return
+ const r=box.getBoundingClientRect()
+ box.style.setProperty('--x',e.clientX-r.left+'px')
+ box.style.setProperty('--y',e.clientY-r.top+'px')
+})
+function toast(msg){
+ clearTimeout(toastTimer);$('#toast').textContent=msg;$('#toast').hidden=false
+ toastTimer=setTimeout(()=>$('#toast').hidden=true,4500)
+}
+function pause(value){
+ frozen=value&&data?data.rows:null
+ $('#pause').textContent=frozen?'Resume live list':'Pause live list'
+ rows()
+}
+$('#pause').onclick=()=>pause(!frozen)
 function rows(){
  if(!data)return
- const q=full?$('input').value.toLowerCase():''
- const all=data.rows.filter(r=>r.name.toLowerCase().includes(q)||String(r.pid).includes(q)).sort((a,b)=>(b[sort]??-1)-(a[sort]??-1))
- const frag=document.createDocumentFragment()
+ const q=full?$('input').value.trim().toLowerCase():''
+ const key=full?sort:(data.ram>=85?'ram':'cpu')
+ const all=(frozen||data.rows).filter(r=>r.name.toLowerCase().includes(q)||String(r.pid).includes(q))
+ all.sort((a,b)=>key==='name'?a.name.localeCompare(b.name):(b[key]??-1)-(a[key]??-1)||a.pid-b.pid)
+ const columns=['Process','ID','CPU','Memory']
+ if(full&&advanced)columns.push('Threads','Status')
+ if(full)columns.push('Action')
+ const head=$('thead tr')
+ if(head.children.length!==columns.length){
+  head.replaceChildren(...columns.map(v=>{const th=document.createElement('th');th.textContent=v;return th}))
+ }
+ const body=$('tbody'),frag=document.createDocumentFragment()
  for(const r of full?all:all.slice(0,5)){
   const tr=document.createElement('tr')
-  for(const v of [r.name,r.pid,r.cpu==null?'—':r.cpu+'%',r.ram==null?'—':r.ram+' MiB']){
-   const td=document.createElement('td');td.textContent=v;tr.append(td)
+  const values=[r.name,r.pid,r.cpu==null?'—':r.cpu+'%',r.ram==null?'—':r.ram+' MiB']
+  if(full&&advanced)values.push(r.threads??'—',r.status??'—')
+  for(const v of values){
+   const td=document.createElement('td');td.textContent=v;td.title=v;tr.append(td)
+  }
+  if(full){
+   const td=document.createElement('td'),btn=document.createElement('button')
+   btn.className='end';btn.textContent='End task';btn.setAttribute('aria-label','End '+r.name+' '+r.pid)
+   btn.onclick=()=>{
+    chosen=r
+    $('#confirm p').textContent='Ending '+r.name+' (ID '+r.pid+') immediately stops this process. Unsaved work may be lost. Close the app normally first if you can.'
+    $('#confirm').showModal()
+   }
+   td.append(btn);tr.append(td)
   }
   frag.append(tr)
  }
- $('tbody').replaceChildren(frag)
- $('#title').textContent=full?'Processes ('+all.length+')':'Top processes'
+ body.replaceChildren(frag)
+ $('#empty').hidden=!!all.length
+ $('#title').textContent=full?'Task Manager · '+all.length:'Top processes'
+ $('#hint').textContent=full?(frozen?'List paused. Resume to see changes.':'Live readings every two seconds. Pause to keep the list still.')+' Each row is one process. An app can have several.':'Sorted by '+(key==='ram'?'memory':'CPU')+' use. One app may appear more than once.'
+}
+$('#confirm button').onclick=()=>$('#confirm').close()
+$('#confirm .primary').onclick=async()=>{
+ const r=chosen;$('#confirm').close()
+ try{toast(await window.pywebview.api.end_task(r.pid,r.started));pause(false)}
+ catch{toast('Unable to end this process.')}
 }
 function page(i){
- full=!!i;$('#overview').hidden=full;$('#more').style.display=full?'none':'flex'
- $('.tools').style.display=full?'flex':'none';$('nav').classList.toggle('alt',full)
+ full=!!i;$('#overview').hidden=full;$('#more').hidden=full;$('#filters').hidden=!full
+ $('nav').classList.toggle('alt',full)
  tabs.forEach((t,j)=>t.setAttribute('aria-selected',j===i))
- $('#list').getAnimations().forEach(a=>a.cancel())
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#list').animate([{opacity:.3,transform:'translateY(12px)'},{opacity:1,transform:'none'}],350)
- window.scrollTo(0,0);rows();draw(true)
+ window.scrollTo(0,0);pause(false);if(!full)render();reveal($('#list'));draw(true)
 }
 tabs.forEach((t,i)=>t.onclick=()=>page(i))
 $('#more').onclick=()=>page(1)
 $('input').oninput=rows
-$('#sort').onclick=()=>{sort=sort==='cpu'?'ram':'cpu';$('#sort').textContent=sort.toUpperCase()+' ↓';rows()}
-$('#task').onclick=async()=>{try{await window.pywebview.api.task_manager()}catch{$('#notice').textContent='Could not launch Task Manager. Press Ctrl + Shift + Esc.'}}
+$('select').onchange=e=>{sort=e.target.value;rows();reveal($('tbody'))}
+$('#advanced').onclick=()=>{
+ advanced=!advanced;$('#advanced').setAttribute('aria-checked',advanced)
+ $('#details').hidden=!advanced
+ render();reveal(full?$('#list'):advanced?$('#details'):$('#list'))
+}
+function details(d){
+ const speed=x=>x==null?'Unavailable':x+' MB/s'
+ const u=d.uptime
+ const stats=[['Time since boot',Math.floor(u/86400)+'d '+Math.floor(u/3600)%24+'h '+Math.floor(u/60)%60+'m'],
+ ['Processes / threads',d.rows.length+' / '+d.threads],['Total memory',d.capacity+' GiB'],['System drive '+d.drive,d.disk+'% of '+d.diskSize+' GiB'],
+ ['Disk read',speed(d.read)],['Disk write',speed(d.write)],['Download',speed(d.down)],['Upload',speed(d.up)]]
+ const pane=$('#stats')
+ stats.forEach(([name,v],i)=>{
+  if(!pane.children[i]){
+   const div=document.createElement('div');div.append(document.createElement('small'),document.createElement('b'))
+   pane.append(div)
+  }
+  const box=pane.children[i];box.firstChild.textContent=name;box.lastChild.textContent=v
+ })
+ const cores=$('#cores')
+ if(cores.children.length!==d.cores.length)cores.replaceChildren()
+ d.cores.forEach((v,i)=>{
+  if(!cores.children[i]){
+   const div=document.createElement('div');div.className='core'
+   div.append(document.createElement('span'),document.createElement('i'));cores.append(div)
+  }
+  const box=cores.children[i]
+  box.firstChild.textContent='CPU '+i+' · '+(v==null?'—':v+'%')
+  box.lastChild.style.transform='scaleX('+(v||0)/100+')'
+ })
+}
+async function check(){
+ if(checking)return
+ checking=true;$('#check').disabled=true;$('#install').hidden=true
+ $('#update p').textContent='Checking successful Windows builds on GitHub…'
+ try{
+  updateState=await window.pywebview.api.check_updates()
+  const s=updateState
+  $('#version').textContent=s.current?'Installed build '+s.current+' · '+s.revision:'Running from source'
+  $('#updates').classList.toggle('ready',s.available)
+  $('#updates span').textContent=s.available?'Update ready':'Updates'
+  $('#update p').textContent=s.message
+  $('#install').hidden=!s.available
+ }catch{$('#update p').textContent='Could not check for updates. Try again.'}
+ finally{checking=false;$('#check').disabled=false}
+}
+$('#updates').onclick=()=>{$('#update').showModal();if(!updateState?.available)check()}
+$('#close').onclick=()=>$('#update').close()
+$('#check').onclick=check
+$('#install').onclick=async()=>{
+ $('#install').disabled=$('#check').disabled=true
+ $('#update p').textContent='Downloading and verifying the Windows build…'
+ try{$('#update p').textContent=await window.pywebview.api.install_update(updateState.sha)}
+ catch{$('#update p').textContent='Installation failed. Check again.'}
+ finally{$('#install').disabled=$('#check').disabled=false}
+}
 function render(){
  cards.forEach((b,i)=>{b.classList.toggle('active',selected===i);b.setAttribute('aria-pressed',selected===i)})
  if(!data)return
  const d=data
  const top=k=>d.rows.filter(r=>r[k]>0).sort((a,b)=>b[k]-a[k])[0]?.name||'running apps'
- let title='No clear bottleneck',tip='CPU, memory and free space look normal. Select a card to explore recent activity.'
+ let title='No obvious slowdown',tip='CPU, memory and drive space look normal. Select a card to explore recent activity.'
  if(d.cpu==null){title='Checking your PC';tip='Measuring activity across two samples.'}
  else if(d.ram>=85){title='Memory is tight';tip='Review '+top('ram')+' first. Save your work and close unused apps or tabs to free memory.'}
  else if(d.busy){title='CPU load is high';tip='CPU usage stayed at 85% or higher for five readings. Check '+top('cpu')+' and pause heavy work if possible.'}
  else if(d.disk>=90){title='Low drive space';tip='Your system drive is '+d.disk+'% full. Review large downloads and move files you want to keep.'}
  else if(d.cpu>=85){title='CPU usage is up';tip='Watching for sustained load. Short peaks are common when opening apps.'}
- $('#headline').textContent=title;$('#advice').textContent=tip;$('#status').textContent='LIVE  /  SYSTEM CHECK'
+ change($('#headline'),title);$('#advice').textContent=tip;$('#status').textContent='LIVE  /  SYSTEM CHECK'
  cards.forEach((b,i)=>{
-  b.querySelector('span').textContent=d[metrics[i][0]]??'—'
-  b.querySelector('.detail').textContent=[d.busy?'Sustained load':'All cores',d.free+' GiB available',d.space+' GiB free on OS drive','Send + receive'][i]
+  change(b.querySelector('span'),d[metrics[i][0]]??'—')
+  b.querySelector('.detail').textContent=[d.busy?'Sustained load':'Processor load',d.free+' GiB available',d.space+' GiB free on OS drive','Upload + download'][i]
  })
  const [k,n,u]=metrics[selected]
  $('#label').textContent=n+(selected<2?' usage':' activity')
  $('#value').textContent=d[k]==null?'—':d[k]+' '+u
+ change($('#explain'),[
+ 'CPU shows how hard your processor is working. Brief spikes are normal.',
+ 'Memory holds what your apps are using right now. Close unused tabs if it fills up.',
+ 'Disk activity measures data being read and written, not the amount of space left.',
+ 'Network activity shows how much data is moving, not your internet speed limit.'
+ ][selected])
+ if(advanced)details(d)
  rows()
 }
 function draw(reset=false){
@@ -155,9 +335,13 @@ async function tick(){
   data=await window.pywebview.api.sample()
   historyData.push({...data,rows:null,time:Date.now()});if(historyData.length>31)historyData.shift()
   $('#span').textContent=Math.round((Date.now()-historyData[0].time)/1000)+'s ago'
-  $('#notice').textContent='';render();draw()
+  $('#notice').textContent=''
+  if(!full){render();draw()}else if(!frozen&&!$('#confirm').open)rows()
  }catch(e){$('#status').textContent='PAUSED';$('#notice').textContent='Readings unavailable. Retrying…'}
  setTimeout(tick,2000)
 }
-render();window.addEventListener('pywebviewready',tick,{once:true})
+render()
+function start(){tick();check()}
+if(window.pywebview?.api?.sample)start()
+else window.addEventListener('pywebviewready',start,{once:true})
 </script></html>

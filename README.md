@@ -1,17 +1,25 @@
 # WhySlow
 
-A local Windows dashboard for investigating slowdowns. No administrator access required.
+Windows 10/11 performance dashboard and built-in task manager. No administrator access required.
 
-## Run on Windows 10 or 11
+## First installation
 
-Open [Build Windows](https://github.com/MOOKIEPIE/WhySlow/actions/workflows/windows.yml), choose a successful run and download **WhySlow-Windows** under Artifacts. Extract the ZIP and run **WhySlow.exe**. This build is unsigned and requires Microsoft Edge WebView2 Runtime.
+Download **WhySlow-Windows** under Artifacts on the [latest successful main build](https://github.com/MOOKIEPIE/WhySlow/actions/workflows/windows.yml). Extract the ZIP into a folder you can write to, then open **WhySlow.exe**. The executable is unsigned. Microsoft Edge WebView2 Runtime is required.
 
-To run from source, install 64-bit Python 3.12 and WebView2, extract the repository ZIP and double-click **Start.cmd**. First launch needs internet access to install the Python dependencies in a project-local virtual environment.
+## In-app updates
 
-## Read the dashboard
+Install [GitHub CLI](https://cli.github.com/) and run `gh auth login` once for github.com with an account that can read this private repository. Restart WhySlow. Monitoring works without GitHub CLI.
 
-Select a card to chart the last 31 samples, roughly one minute. The first reading establishes a baseline. Processes can be searched by name or PID and sorted by CPU or memory. Task Manager opens the Windows utility.
+WhySlow checks GitHub on launch. Click **Updates** to check manually. **Update & restart** downloads the newest successful main push build, compares the ZIP against the SHA-256 digest from GitHub and stages the executable next to the current one. Windows PowerShell replaces it after exit and keeps a .previous backup. To restore manually, close WhySlow, move the new exe aside and rename the .previous file to the original name. If a build is still running, failed, skipped or its artifact expired, it cannot be installed. The check trusts this repository and its build process. Updates are unsigned.
 
-Warnings prioritize memory use at 85%, CPU at 85% for five consecutive readings, then OS drive use at 90%. These are clues, not proof of a cause. Process memory is working set and can include shared pages. CPU is normalized across logical processors. Disk activity combines reads and writes across disks. Network combines uploads and downloads across adapters. Missing readings appear as a dash.
+## Reading the dashboard
 
-WhySlow does not close apps, change Windows settings or upload your process list. History stays in memory. Run tests with `python -m unittest` after installing requirements.
+- Click CPU, Memory, Disk or Network for about one minute of readings. A dash means a reading is unavailable or warming up.
+- Warnings check for 85% memory use, five consecutive readings of at least 85% CPU, and 90% system drive usage. These are clues. They do not rule out heat, driver issues or other causes.
+- Advanced mode shows logical processor loads, time since boot, memory capacity, system drive use, threads, separate reads/writes and upload/download rates. Disk throughput covers all drives. Network activity combines adapters.
+- Task Manager can search by process name or ID, sort, pause and end eligible processes. Advanced adds status and thread counts. CPU is normalized across logical processors and working set memory can include shared pages. Threads are units of work inside a process.
+- Save your work before ending a task. Ending it may discard data. Windows or protected processes may refuse to close. WhySlow does not upload process data.
+
+## Development
+
+Use Python 3.12 x64 and run Start.cmd. It creates a virtual environment and installs requirements. Source mode does not replace itself. Run `python -m unittest` for backend tests. Install Playwright and run `python check_ui.py` with Edge installed for the UI smoke test. GitHub Actions packages the app with PyInstaller.
